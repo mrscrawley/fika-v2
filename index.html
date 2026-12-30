@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FIKA Almaty</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#3a63b0">
+<style>
+/* ===== FIKA tokens — carried from the design system, not invented ===== */
+@font-face{font-family:"Antonym";src:url("assets/fonts/Antonym-Light-fixed.otf") format("opentype");font-weight:300;font-style:normal;font-display:swap;
+  /* trial cut, patched: й/Й/ё/Ё redrawn (breve from the italic, dots from the period). Digits, punctuation and Kazakh fall through to the stack. */
+  unicode-range:U+002C,U+002D,U+002E,U+0041-005A,U+0061-007A,U+0401,U+0410-044F,U+0451}
+@font-face{font-family:"Antonym";src:url("assets/fonts/Antonym-LightItalic-fixed.otf") format("opentype");font-weight:300;font-style:italic;font-display:swap;
+  unicode-range:U+002C,U+002D,U+002E,U+0030-0039,U+0041-005A,U+0061-007A,U+0401,U+0410-044F,U+0451}
+
+:root{
+  --fika-paper:#ffffff;
+  --fika-blue:#3a63b0;--fika-blue-deep:#2f5591;--fika-blue-50:#9cb1d7;--fika-blue-20:#cdd8eb;
+  --fika-terracotta:#d06836;--fika-terracotta-deep:#a34f26;--fika-terracotta-50:#e4a88b;--fika-terracotta-20:#f3dacd;
+  --fika-concrete:#c9c7c2;--fika-terrazzo:#e8e6e1;
+
+  --ink:var(--fika-blue);--ink-deep:var(--fika-blue-deep);--tint-50:var(--fika-blue-50);--tint-20:var(--fika-blue-20);
+  --surface:var(--fika-paper);--surface-2:var(--fika-terrazzo);--text-on-ink:var(--fika-paper);--rule-color-soft:var(--fika-concrete);
+
+  --font-core:"Antonym",Georgia,"Times New Roman",serif;
+  --weight-light:300;
+  --text-9:14px;--text-10:16px;--text-12:19px;--text-20:32px;--text-30:48px;--text-38:60px;
+  --lh-display:1.02;--lh-category:1.15;--lh-item:1.3;--lh-body:1.45;
+  --track-wordmark:0.06em;--track-section:0.04em;
+
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:40px;--space-8:64px;--space-9:96px;
+  --gutter:20px;--measure-menu:640px;--tap-min:44px;
+
+  --rule:1px;--radius:0;--shadow:none;
+  --border-soft:var(--rule) solid var(--rule-color-soft);
+  --frame-inset:12px;--frame-inset-inner:5px;
+  --arch-clip:path("M0,1 L0,0.38 Q0,0.30 0.10,0.22 Q0.35,0.06 0.5,0 Q0.65,0.06 0.90,0.22 Q1,0.30 1,0.38 L1,1 Z");
+  --motion-fast:120ms;--motion-base:200ms;--ease:cubic-bezier(0.2,0,0.2,1);
+}
+@media (max-width:480px){:root{--text-38:48px;--text-30:40px}}
+@media (min-width:900px){:root{--gutter:64px}}
+
+[data-theme="morning"],[data-theme="evening"]{--ink:var(--fika-blue);--ink-deep:var(--fika-blue-deep);--tint-50:var(--fika-blue-50);--tint-20:var(--fika-blue-20)}
+[data-theme="day"]{--ink:var(--fika-terracotta);--ink-deep:var(--fika-terracotta-deep);--tint-50:var(--fika-terracotta-50);--tint-20:var(--fika-terracotta-20)}
+/* aliases are declared on the themed element itself so they re-resolve when --ink is rebound */
+:root,[data-theme]{--text-body:var(--ink-deep);--text-heading:var(--ink);--text-muted:var(--tint-50);--rule-color:var(--ink);--border-hairline:var(--rule) solid var(--rule-color)}
+
+/* ===== base ===== */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--surface);color:var(--text-body);}
+#fika{background:var(--fika-paper);color:var(--text-body);min-height:100vh;font-family:var(--font-core);font-weight:var(--weight-light);font-size:var(--text-10);line-height:var(--lh-body);text-wrap:pretty;font-variant-ligatures:none;
+  transition:color var(--motion-base) var(--ease)}
+h1,h2,h3,p,figure,ul{margin:0;font-weight:var(--weight-light)}
+ul{padding:0;list-style:none}
+a{color:var(--link,var(--ink-deep));text-decoration:none;border-bottom:var(--rule) solid currentColor;transition:color var(--motion-fast) var(--ease)}
+a:hover{color:var(--ink)}
+a:active{opacity:.7}
+:focus-visible{outline:var(--rule) solid var(--ink);outline-offset:3px}
+button{font:inherit;color:inherit;border-radius:var(--radius);background:none;border:0;padding:0;cursor:pointer}
+img{display:block;max-width:100%}
+hr{border:0;border-top:var(--border-hairline);margin:0}
+i,em{font-style:italic}
+.price{font-variant-numeric:lining-nums tabular-nums}
+
+/* the sheet frame: 1px at the perimeter */
+.frame{position:fixed;inset:var(--frame-inset);border:var(--border-hairline);pointer-events:none;z-index:50;transition:border-color var(--motion-base) var(--ease)}
+
+.wrap{padding-left:var(--gutter);padding-right:var(--gutter);max-width:1360px;margin:0 auto}
+.section{padding-top:var(--space-8);padding-bottom:var(--space-8)}
+@media (min-width:900px){.section{padding-top:var(--space-9);padding-bottom:var(--space-9)}}
+
+/* ===== type roles ===== */
+.wordmark{font-size:var(--text-38);line-height:var(--lh-display);letter-spacing:var(--track-wordmark);color:var(--text-heading);font-style:normal}
+.wordmark--section{font-size:var(--text-20)}
+.wordmark--inline{font-size:var(--text-12)}
+.display{font-size:var(--text-38);line-height:var(--lh-display);letter-spacing:var(--track-section);color:var(--text-heading)}
+.category{font-size:var(--text-20);font-style:italic;line-height:var(--lh-category);color:var(--text-heading);display:flex;align-items:center;gap:var(--space-3)}
+.category--rule{border-bottom:var(--border-hairline);padding-bottom:var(--space-2)}
+.wine-heading{font-size:var(--text-30);line-height:var(--lh-category);color:var(--text-heading);border-bottom:var(--border-hairline);padding-bottom:var(--space-3)}
+.item-size{font-size:var(--text-12);line-height:var(--lh-item)}
+.caption{font-size:var(--text-9);font-style:italic;color:var(--text-body)}
+figcaption.caption{display:flex;justify-content:space-between;gap:var(--space-3)}
+figcaption.caption .muted{white-space:nowrap;flex:0 0 auto}
+.muted{color:var(--text-muted)}
+.diamond{display:inline-block;width:8px;height:8px;flex:0 0 auto;background:var(--ink);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.diamond--tint{background:var(--tint-50)}
+.diamond--s{width:5px;height:5px}
+
+/* ===== header — wordmark centred, sections right, language as a rule-box list in the corner ===== */
+.header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-top:var(--space-5);padding-bottom:var(--space-4)}
+.header-left{display:flex;flex-direction:column;gap:var(--space-1);font-style:normal;color:var(--text-muted)}
+.header a.logo{border:0;justify-self:center}
+.header-right{display:flex;justify-content:flex-end;align-items:baseline;gap:var(--space-6)}
+.nav{display:flex;gap:var(--space-5)}
+.nav a{border:0;border-bottom:var(--rule) solid transparent;padding:0 0 2px;letter-spacing:var(--track-section);color:var(--tint-50)}
+.nav a:hover{color:var(--ink)}
+.nav a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
+.lang{position:relative}
+.lang-btn{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--tap-min);padding:0 var(--space-1);letter-spacing:var(--track-section);color:var(--ink);border-bottom:var(--border-hairline)}
+.lang-btn:hover{color:var(--ink-deep)}
+.lang-btn .diamond{transition:transform var(--motion-fast) var(--ease)}
+.lang-btn[aria-expanded="true"] .diamond{transform:rotate(45deg)}
+.lang-list{position:absolute;right:0;top:calc(100% + var(--space-2));min-width:7em;margin:0;padding:var(--space-2) 0;background:var(--surface);border:var(--border-hairline);z-index:20}
+.lang-list li{padding:var(--space-2) var(--space-4);cursor:pointer;letter-spacing:var(--track-section);color:var(--tint-50);min-height:var(--tap-min);display:flex;align-items:center;transition:color var(--motion-fast) var(--ease)}
+.lang-list li:hover{color:var(--ink)}
+.lang-list li[aria-selected="true"]{color:var(--ink)}
+.lang-list li[aria-selected="true"]::after{content:"";display:inline-block;width:5px;height:5px;margin-left:auto;background:var(--ink);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+@media (max-width:700px){
+  .header{display:flex;flex-direction:column;align-items:center;gap:var(--space-3);position:relative;padding-top:var(--space-5)}
+  .header-left{display:none}
+  .header a.logo .wordmark{font-size:var(--text-20)}
+  .header-right{display:contents}
+  .nav{justify-content:center}
+  .lang{position:absolute;right:var(--gutter);top:var(--space-4)}
+}
+
+/* ===== hero — centred, typographic, no photograph; the wordmark lives in the header ===== */
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--space-6);padding-top:var(--space-6);padding-bottom:var(--space-8)}
+@media (min-width:900px){.hero{padding-top:var(--space-7);padding-bottom:var(--space-9);gap:var(--space-7)}}
+.hero .descriptor{font-size:var(--text-20);font-style:italic;color:var(--text-heading);line-height:var(--lh-category);white-space:nowrap}
+@media (max-width:480px){.hero .descriptor{font-size:var(--text-12)}}
+.entry{display:flex;flex-direction:column;align-items:center;gap:var(--space-4);max-width:34ch}
+.entry-pron{display:flex;align-items:center;justify-content:center;gap:var(--space-2);font-size:var(--text-10);color:var(--text-body)}
+.entry-def{font-size:var(--text-12);line-height:var(--lh-item);font-style:italic;color:var(--text-body);text-wrap:balance}
+.entry-pos{font-style:normal}
+.entry-close{font-size:var(--text-10);color:var(--text-body)}
+
+/* arch — clip-path, never a radius */
+.arch{border:var(--border-hairline);padding:var(--space-2);transition:border-color var(--motion-base) var(--ease)}
+.arch > div{clip-path:url(#fika-arch);overflow:hidden;height:100%}
+.arch img{width:100%;height:100%;object-fit:cover}
+
+/* time switch — selection is a label with a 1px rule underneath, never a pill */
+.time-wrap{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--space-3);margin-bottom:var(--space-8)}
+.time{display:flex;align-items:baseline;justify-content:center;gap:var(--space-4);flex-wrap:wrap}
+.time button{font-size:var(--text-12);line-height:var(--lh-item);letter-spacing:var(--track-section);color:var(--tint-50);border-bottom:var(--rule) solid transparent;padding:0 0 var(--space-1);min-height:auto;transition:color var(--motion-fast) var(--ease),border-color var(--motion-fast) var(--ease)}
+.time button:hover{color:var(--ink)}
+.time button:active{opacity:.7}
+.time button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+
+/* ===== full-bleed interior ===== */
+.bleed{width:100%;padding:0 calc(var(--frame-inset) + var(--space-3))}
+@media (min-width:900px){.bleed{padding:0 calc(var(--frame-inset) + var(--space-5))}}
+.bleed img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.bleed figcaption{display:flex;justify-content:space-between;gap:var(--space-3);padding:var(--space-3) 0 0}
+
+/* ===== menu ===== */
+.section-title{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-6)}
+.notebar{padding:var(--space-3) var(--space-4);background:var(--tint-20);font-style:italic;transition:background var(--motion-base) var(--ease)}
+.notebar--rule{background:none;padding:var(--space-3) 0;border-top:var(--border-hairline);border-bottom:var(--border-hairline)}
+.menu-head{display:flex;flex-direction:column;gap:var(--space-5);margin-bottom:var(--space-7)}
+.menu-cols{column-gap:var(--space-8)}
+@media (min-width:900px){.menu-cols{columns:2}}
+.menu-cols > section{break-inside:avoid;margin-bottom:var(--space-7);max-width:var(--measure-menu)}
+.menu-cols .rows{margin-top:var(--space-3)}
+.row{display:flex;flex-direction:column;gap:var(--space-1);padding:var(--space-2) 0}
+.row-line{display:flex;align-items:baseline;gap:var(--space-4)}
+.row-line .name{flex:1 1 auto}
+.row-line .markers{flex:0 0 auto;display:flex;gap:var(--space-2);font-size:var(--text-9);font-style:italic;color:var(--ink)}
+.row-line .price{flex:0 0 auto}
+.row .mod{display:flex;align-items:baseline;gap:var(--space-4);font-style:italic;font-size:var(--text-10)}
+.row .mod span:first-child{flex:1 1 auto}
+.row.compact .name,.row.compact .price{font-size:var(--text-10)}
+.row-line .pour{flex:0 0 auto;font-size:var(--text-9);font-style:italic;color:var(--text-muted)}
+.origin{font-style:italic}
+.menu-rule{margin:var(--space-6) 0 var(--space-8)}
+.menu-bar-title{margin-bottom:var(--space-7)}
+.footnotes{margin-top:var(--space-6);display:flex;flex-direction:column;gap:var(--space-2);max-width:var(--measure-menu)}
+.menu-more{margin-top:var(--space-5)}
+
+/* the one hand-drawn thing */
+.hand{position:relative;display:block;margin:var(--space-4) 0}
+.hand svg{position:absolute;inset:-18% -4%;width:108%;height:136%;pointer-events:none;overflow:visible}
+.hand path{fill:none;stroke:var(--ink);stroke-width:1;vector-effect:non-scaling-stroke;stroke-linecap:round}
+
+/* buttons — print has none; a label in a 1px box, on a rule, or solid once per page */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--tap-min);padding:0 var(--space-5);border:var(--border-hairline);color:var(--ink);letter-spacing:var(--track-section);border-radius:0;transition:color var(--motion-fast) var(--ease),border-color var(--motion-fast) var(--ease),background var(--motion-base) var(--ease)}
+.btn:hover{color:var(--ink-deep);border-color:var(--ink-deep)}
+.btn:active{opacity:.7}
+.btn--text{border:0;border-bottom:var(--border-hairline);padding:0;min-height:auto;line-height:var(--lh-body);padding-bottom:2px}
+.btn--solid{background:var(--ink);color:var(--text-on-ink);border-color:var(--ink)}
+.btn--solid:hover{background:var(--ink-deep);color:var(--text-on-ink)}
+
+/* ===== seasonal ===== */
+.seasonal{display:grid;gap:var(--space-7);align-items:start}
+@media (min-width:900px){.seasonal{grid-template-columns:minmax(0,var(--measure-menu)) 1fr;gap:var(--space-9)}}
+.seasonal header{display:flex;flex-direction:column;gap:var(--space-1);padding-bottom:var(--space-4);border-bottom:var(--border-hairline)}
+.seasonal .rows{margin-top:var(--space-2)}
+.seasonal .note{margin-top:var(--space-5);max-width:44ch}
+/* food is dark: inside the arch, generous white margins, never a band */
+.food{padding:0 var(--space-6)}
+@media (min-width:900px){.food{padding:0 var(--space-8);max-width:460px;justify-self:center}}
+.food .arch{aspect-ratio:4/5}
+.food figcaption{display:flex;justify-content:space-between;gap:var(--space-3);margin-top:var(--space-3)}
+
+/* ===== place ===== */
+.place-intro{display:flex;flex-direction:column;gap:var(--space-6);margin-bottom:var(--space-8)}
+.place-photo{display:flex;flex-direction:column;gap:var(--space-3)}
+.place-photo img{width:100%;aspect-ratio:16/9;object-fit:cover}
+@media (min-width:900px){.place-photo img{aspect-ratio:21/9}}
+.place-text{column-gap:var(--space-8)}
+@media (min-width:900px){.place-text{columns:2}}
+.place-text p{font-size:var(--text-12);line-height:var(--lh-item);break-inside:avoid;margin-bottom:var(--space-4)}
+.grid-3{display:grid;gap:var(--space-4)}
+@media (min-width:700px){.grid-3{grid-template-columns:repeat(3,1fr);gap:var(--space-5)}}
+.grid-3 figure{display:flex;flex-direction:column;gap:var(--space-3)}
+.grid-3 img{aspect-ratio:4/5;object-fit:cover;width:100%}
+.grid-3 figcaption,.ugc figcaption{display:flex;justify-content:space-between;gap:var(--space-3)}
+.checker{height:40px;background-color:var(--fika-paper);background-image:conic-gradient(var(--tint-50) 0 25%,transparent 0 50%,var(--tint-50) 0 75%,transparent 0);background-size:40px 40px;transition:background-image var(--motion-base) var(--ease)}
+.checker--ink{background-image:conic-gradient(var(--ink) 0 25%,transparent 0 50%,var(--ink) 0 75%,transparent 0);background-size:48px 48px;height:48px}
+.terrace{display:grid;gap:var(--space-7);align-items:start}
+@media (min-width:900px){.terrace{grid-template-columns:1fr 1fr;gap:var(--space-9)}}
+.terrace .text{display:flex;flex-direction:column;gap:var(--space-6)}
+.terrace .text p{font-size:var(--text-12);line-height:var(--lh-item);max-width:44ch}
+.terrace figure{display:flex;flex-direction:column;gap:var(--space-3);max-width:520px}
+.terrace img{aspect-ratio:4/5;object-fit:cover;width:100%}
+.work{display:flex;flex-direction:column;gap:var(--space-4)}
+.wifi{display:flex;gap:var(--space-4);align-items:baseline;font-size:var(--text-10)}
+.wifi .k{color:var(--text-muted);font-style:italic;flex:0 0 auto}
+
+/* ===== guests ===== */
+.ugc{display:grid;gap:var(--space-4);grid-template-columns:1fr 1fr;max-width:720px}
+@media (min-width:900px){.ugc{gap:var(--space-5)}}
+.ugc figure{display:flex;flex-direction:column;gap:var(--space-3)}
+.ugc img{aspect-ratio:1/1;object-fit:cover;width:100%}
+.guests-head{display:flex;flex-direction:column;gap:var(--space-3);margin-bottom:var(--space-6)}
+
+/* ===== contacts ===== */
+.contacts{display:grid;gap:var(--space-7)}
+@media (min-width:900px){.contacts{grid-template-columns:1fr 1fr;gap:var(--space-9);align-items:start}}
+.contacts .address{text-wrap:balance}
+
+.contacts .address{font-size:var(--text-20);font-style:italic;line-height:var(--lh-category);color:var(--ink)}
+.contacts .lines{display:flex;flex-direction:column;gap:var(--space-1);font-size:var(--text-12);line-height:var(--lh-item);margin-top:var(--space-5)}
+.contact-rows{display:flex;flex-direction:column;gap:var(--space-7);max-width:var(--measure-menu)}
+.contact-rows .rows{margin-top:var(--space-3)}
+.row-link{display:flex;align-items:baseline;gap:var(--space-4);padding:var(--space-2) 0;border:0;color:var(--text-body)}
+.row-link .name{flex:1 1 auto}
+.row-link:hover{color:var(--ink)}
+.menus{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-3)}
+.menus .btn--text{font-size:var(--text-20);font-style:italic;letter-spacing:var(--track-section);line-height:var(--lh-category)}
+
+/* ===== footer ===== */
+.footer{margin-top:var(--space-8)}
+.footer-in{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--space-3);padding-top:var(--space-7);padding-bottom:var(--space-8)}
+.footer-in p{font-size:var(--text-9)}
+.footer-in .descriptor{font-style:italic;font-size:var(--text-10);color:var(--text-body);margin-bottom:var(--space-3)}
+.footer-in a{color:inherit}
+
+/* custom cursor — the plate-rim diamond. Pointer-fine devices only; colour follows the theme. */
+@media (hover:hover) and (pointer:fine){
+  [data-theme]{--cur:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMiIgaGVpZ2h0PSIyMiIgdmlld0JveD0iMCAwIDIyIDIyIj48cGF0aCBkPSJNMTEgMSBMMjEgMTEgTDExIDIxIEwxIDExIFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNhNjNiMCIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTExIDcgTDE1IDExIEwxMSAxNSBMNyAxMSBaIiBmaWxsPSIjM2E2M2IwIi8+PC9zdmc+) 11 11, auto;--cur-link:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMiIgaGVpZ2h0PSIyMiIgdmlld0JveD0iMCAwIDIyIDIyIj48cGF0aCBkPSJNMTEgMSBMMjEgMTEgTDExIDIxIEwxIDExIFoiIGZpbGw9IiMzYTYzYjAiIHN0cm9rZT0iIzNhNjNiMCIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9zdmc+) 11 11, auto;cursor:var(--cur)}
+  [data-theme="day"]{--cur:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMiIgaGVpZ2h0PSIyMiIgdmlld0JveD0iMCAwIDIyIDIyIj48cGF0aCBkPSJNMTEgMSBMMjEgMTEgTDExIDIxIEwxIDExIFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2QwNjgzNiIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTExIDcgTDE1IDExIEwxMSAxNSBMNyAxMSBaIiBmaWxsPSIjZDA2ODM2Ii8+PC9zdmc+) 11 11, auto;--cur-link:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMiIgaGVpZ2h0PSIyMiIgdmlld0JveD0iMCAwIDIyIDIyIj48cGF0aCBkPSJNMTEgMSBMMjEgMTEgTDExIDIxIEwxIDExIFoiIGZpbGw9IiNkMDY4MzYiIHN0cm9rZT0iI2QwNjgzNiIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9zdmc+) 11 11, auto}
+  [data-theme] a,[data-theme] button,[data-theme] [role="option"]{cursor:var(--cur-link)}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+</style>
+<link rel="stylesheet" href="scenes.css?v=2">
+</head>
+<body>
+<div id="fika" data-theme="morning">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><clipPath id="fika-arch" clipPathUnits="objectBoundingBox"><path d="M0,1 L0,0.38 Q0,0.30 0.10,0.22 Q0.35,0.06 0.5,0 Q0.65,0.06 0.90,0.22 Q1,0.30 1,0.38 L1,1 Z"/></clipPath></defs></svg>
+<div class="frame" aria-hidden="true"></div>
+
+<header class="wrap header">
+  <div class="header-left caption">
+    <span><span data-t="address">Кабанбай батыра, 104</span>, <span data-t="city">Алматы</span></span>
+    <span data-t="hours">8:00 – 23:00, каждый день</span>
+  </div>
+  <a class="logo" href="#top"><span class="wordmark">FIKA</span></a>
+  <div class="header-right">
+    <nav class="nav" aria-label="Разделы">
+      <a href="#menu" data-t="nav.menu">Меню</a>
+      <a href="#place" data-t="nav.place">Место</a>
+      <a href="#contacts" data-t="nav.contacts">Контакты</a>
+    </nav>
+    <div class="lang">
+      <button class="lang-btn" aria-haspopup="listbox" aria-expanded="false" id="lang-btn"><span id="lang-cur">РУ</span><span class="diamond diamond--s" aria-hidden="true"></span></button>
+      <ul class="lang-list" role="listbox" aria-label="Язык" id="lang-list" hidden>
+        <li role="option" data-lang="ru" lang="ru" aria-selected="true">РУ</li>
+        <li role="option" data-lang="kk" lang="kk">ҚАЗ</li>
+        <li role="option" data-lang="en" lang="en">EN</li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ===== HERO ===== -->
+  <section class="wrap hero">
+    <p class="descriptor">food / bakery / coffee / wine</p>
+    <div class="entry">
+      <p class="entry-pron"><span data-t="pron">[фи-ка]</span> <span class="diamond diamond--tint diamond--s" aria-hidden="true"></span> <span data-t="pronLang">шведский</span></p>
+      <p class="entry-def"><span class="entry-pos" data-t="pos">(сущ.)</span> <span data-t="def">момент, чтобы замедлиться и оценить хорошее в жизни</span></p>
+    </div>
+
+  </section>
+
+  <!-- ===== STACK: the room slides away, three times of day lie underneath ===== -->
+  <div class="stack">
+    <section class="hall">
+      <figure>
+        <img src="assets/photos/interior-dining-room.jpg" alt="Зал FIKA: бетонный потолок, мятные стулья, витрина пекарни">
+        <figcaption class="tags caption"><span data-t="hallCaption">Зал. Бетон, терраццо, лепнина 1953 года</span><span class="muted" data-t="interiorCredit">Дамир Отеген</span></figcaption>
+      </figure>
+    </section>
+    <section class="times" id="times">
+      <div class="times-scene">
+        <div class="times-names">
+          <button type="button" data-t="times.morning">УТРО</button>
+          <button type="button" data-t="times.day">ДЕНЬ</button>
+          <button type="button" data-t="times.evening">ВЕЧЕР</button>
+        </div>
+        <article class="tp" data-stage="morning" data-theme="morning">
+          <figure class="tp-photo"><img src="assets/photos/interior-yellow-banquette.jpg" alt="Второй зал: жёлтая панель, полосатый диван, накрытые столы" style="object-position:50% 60%"><figcaption class="tags caption"><span class="muted" data-t="interiorCredit">Дамир Отеген</span></figcaption></figure>
+          <div class="tp-body">
+            <h2 class="display tp-title" data-t="times.morning">УТРО</h2>
+            <div class="tp-dishes"></div>
+            <p class="caption tp-note">*<span data-t="serviceNote">Цены указаны без учета обслуживания 10%</span></p>
+            <a class="btn" href="#menu" data-menu="morning"><span data-t="seeMenu">Смотреть меню</span></a>
+          </div>
+        </article>
+        <article class="tp" data-stage="day" data-theme="day">
+          <figure class="tp-photo"><img src="assets/photos/interior-vestibule-arch.jpg" alt="Вестибюль при дневном свете: стрельчатая дубовая дверь" style="object-position:50% 50%"><figcaption class="tags caption"><span class="muted" data-t="interiorCredit">Дамир Отеген</span></figcaption></figure>
+          <div class="tp-body">
+            <h2 class="display tp-title" data-t="times.day">ДЕНЬ</h2>
+            <div class="tp-dishes"></div>
+            <p class="caption tp-note">*<span data-t="serviceNote">Цены указаны без учета обслуживания 10%</span></p>
+            <a class="btn" href="#menu" data-menu="day"><span data-t="seeMenu">Смотреть меню</span></a>
+          </div>
+        </article>
+        <article class="tp" data-stage="evening" data-theme="evening">
+          <figure class="tp-photo"><img src="assets/photos/interior-dining-room.jpg" alt="Зал: полки с вином, длинный стол, стулья" style="object-position:78% 50%"><figcaption class="tags caption"><span class="muted" data-t="interiorCredit">Дамир Отеген</span></figcaption></figure>
+          <div class="tp-body">
+            <h2 class="display tp-title" data-t="times.evening">ВЕЧЕР</h2>
+            <div class="tp-dishes"></div>
+            <p class="caption tp-note">*<span data-t="serviceNote">Цены указаны без учета обслуживания 10%</span></p>
+            <a class="btn" href="#menu" data-menu="evening"><span data-t="seeMenu">Смотреть меню</span></a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== MENU ===== -->
+  <section class="wrap section" id="menu" data-theme="morning">
+    <div class="time-wrap">
+      <p class="caption muted" data-t="threeMenus">Три меню — три времени дня</p>
+      <div class="time" role="tablist" aria-label="Меню по времени дня">
+        <button role="tab" data-theme-id="morning" aria-selected="true"><span data-t="times.morning">УТРО</span></button>
+        <span class="diamond diamond--tint diamond--s" aria-hidden="true"></span>
+        <button role="tab" data-theme-id="day" aria-selected="false"><span data-t="times.day">ДЕНЬ</span></button>
+        <span class="diamond diamond--tint diamond--s" aria-hidden="true"></span>
+        <button role="tab" data-theme-id="evening" aria-selected="false"><span data-t="times.evening">ВЕЧЕР</span></button>
+      </div>
+    </div>
+    <div class="menu-head">
+      <h2 class="section-title display"><span class="wordmark">FIKA</span><span id="menu-section" data-t="times.morning">УТРО</span></h2>
+      <p class="notebar" data-t="serviceNote">Цены указаны без учета обслуживания 10%</p>
+    </div>
+    <div id="menu-body"></div>
+    <div class="footnotes">
+      <p class="caption">*<span data-t="allergenNote">Пожалуйста, сообщите нам о наличии аллергии</span></p>
+      <p class="caption">*<span data-t="serviceNote">Цены указаны без учета обслуживания 10%</span></p>
+      <p class="caption" id="bakery-note" hidden>*<span data-t="bakeryNote">Каждое утро мы готовим свежую выпечку — уточните у официанта, что есть на витрине</span></p>
+    </div>
+  </section>
+
+  <!-- ===== PLACE ===== -->
+  <section class="section place" id="place">
+    <div class="facade" id="facade">
+      <div class="facade-stage">
+        <h2 class="category" data-t="placeTitle">Дом работников ТуркСиба, 1953</h2>
+        <figure class="facade-photo"><div class="facade-clip"><img src="assets/photos/facade-dusk.jpg" alt="Фасад FIKA в сумерках: стрельчатые окна, дубовая дверь"></div><figcaption class="tags caption"><span data-t="facadeCaption">Фасад</span><span class="muted" data-t="interiorCredit">Дамир Отеген</span></figcaption></figure>
+      </div>
+    </div>
+    <div class="wrap">
+        <div class="place-text">
+          <p data-t="place1">Здание построили в 1953 году как жилой дом для работников Туркестано-Сибирской магистрали — советская архитектура с казахским орнаментом, стрельчатыми окнами, лепниной и капителями. Позже его сдавали под что придётся, а оригинальные потолки спрятали под подвесными панелями.</p>
+          <p data-t="place2">В 2024 году бюро NAAW — Эльвира Бакубаева и Айсулу Уали, Алматы — сделало из него кафе. Лепнину и капители нашли под панелями в обветшавшем состоянии и оставили как есть, без капитальной реставрации: «не романтизировать наследие колониальной эпохи, но и не отрицать его».</p>
+          <p data-t="place3">Главное в пространстве — открытость: никаких лишних стен, открытая пекарня, большие окна по контуру оригинальных проёмов с нишами для сидения. Светлое терраццо заходит с крыльца и проходит через все комнаты до бара. Бетон, белые стены, карагач местных мастеров, стулья по мотивам юрты, светильники &amp;Tradition и HAY.</p>
+          <p data-t="place4">Жёлтая панель во втором зале — советская «покраска до половины», переосмысленная полосатым текстилем. Коридор к туалетам выложен бело-синей шахматной плиткой — «яркая подкладка пиджака». На стенах — Алматы Нурбола Нурахмета, абстракция Асель Нусипкожановой по казахским орнаментам, фотографии стройки и восстановленный чертёж фасада.</p>
+        </div>
+      <div class="grid-3">
+        <figure><img src="assets/photos/interior-vestibule-arch.jpg" alt="Вестибюль: стрельчатая дверь из дуба"><figcaption class="caption"><span data-t="capBakery">Вестибюль</span><span class="muted" data-t="interiorCredit">Дамир Отеген</span></figcaption></figure>
+        <figure><img src="assets/photos/interior-yellow-banquette.jpg" alt="Жёлтая панель и полосатый диван"><figcaption class="caption"><span data-t="capBanquette">Второй зал</span><span class="muted" data-t="interiorCredit">Дамир Отеген</span></figcaption></figure>
+        <figure><img src="assets/photos/interior-checker-corridor.jpg" alt="Коридор в бело-синей шахматной плитке"><figcaption class="caption"><span data-t="capCorridor">Коридор</span><span class="muted" data-t="interiorCredit">Дамир Отеген</span></figcaption></figure>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ===== CONTACTS ===== -->
+  <section id="contacts" class="section">
+    <div class="wrap contacts">
+      <div>
+        <p class="address" data-t="address">Кабанбай батыра, 104</p>
+        <div class="lines">
+          <span data-t="city">Алматы</span>
+          <span data-t="hours">8:00 – 23:00, каждый день</span>
+          <span style="font-style:italic">food / bakery / coffee / wine</span>
+        </div>
+      </div>
+      <div class="contact-rows">
+        <section>
+          <h3 class="category category--rule" data-t="contactHead">Связаться</h3>
+          <div class="rows">
+            <a class="row-link" href="tel:+77079331023"><span class="name item-size" data-t="phone">Телефон</span><span class="price item-size">8 707 933 10 23</span></a>
+            <a class="row-link" href="https://instagram.com/fika.almaty" target="_blank" rel="noopener"><span class="name item-size" data-t="instagram">Инстаграм</span><span class="item-size">@fika.almaty</span></a>
+          </div>
+        </section>
+        <section>
+          <h3 class="category category--rule" data-t="route">Маршрут</h3>
+          <div class="rows">
+            <a class="row-link" href="https://2gis.kz/almaty/directions/points/%7C76.948533%2C43.249776" target="_blank" rel="noopener"><span class="name item-size">2ГИС</span><span class="item-size">→</span></a>
+            <a class="row-link" href="https://www.google.com/maps/dir/?api=1&amp;destination=43.249776%2C76.948533" target="_blank" rel="noopener"><span class="name item-size">Google Maps</span><span class="item-size">→</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="checker checker--ink" aria-hidden="true"></div>
+  <div class="wrap footer-in">
+    <span class="wordmark wordmark--section">FIKA</span>
+    <p class="descriptor">food / bakery / coffee / wine</p>
+    <p><span data-t="address">Кабанбай батыра, 104</span>, <span data-t="city">Алматы</span> · <span data-t="hours">8:00 – 23:00, каждый день</span> · <a href="https://instagram.com/fika.almaty">@fika.almaty</a></p>
+    <p class="muted"><span data-t="creditInterior">Интерьер — NAAW · фото — Дамир Отеген</span></p>
+    <p class="muted">Designed by <a href="https://nolvi-studio.com/" target="_blank" rel="noopener" class="muted">Nolvi Studio</a></p>
+  </div>
+</footer>
+</div>
+
+<script src="data.js?v=2"></script>
+<script src="menu.js?v=2"></script>
+<script>
+(function(){
+  var lang='ru', theme='morning';
+  var EXTRA={
+    ru:{pron:'[фи-ка]',pronLang:'шведский',pos:'(сущ.)',def:'момент, чтобы замедлиться и оценить хорошее в жизни',
+        hallCaption:'Зал. Бетон, терраццо, лепнина 1953 года',city:'Алматы',
+        seasonalDates:'18–24 марта',seasonalItem:'Тартар из коня, бауырсаки',seasonalNote:'И кто мы такие, чтобы не сделать еще один тартар. Nauryz qutty bolsyn, dostar.',
+        capBakery:'Вестибюль',capBanquette:'Второй зал',capPlan:'250 м², бюро NAAW, 2024',placeTitle:'Дом работников ТуркСиба, 1953',place1:'Здание построили в 1953 году как жилой дом для работников Туркестано-Сибирской магистрали — советская архитектура с казахским орнаментом, стрельчатыми окнами, лепниной и капителями. Позже его сдавали под что придётся, а оригинальные потолки спрятали под подвесными панелями.',place2:'В 2024 году бюро NAAW — Эльвира Бакубаева и Айсулу Уали, Алматы — сделало из него кафе. Лепнину и капители нашли под панелями в обветшавшем состоянии и оставили как есть, без капитальной реставрации: «не романтизировать наследие колониальной эпохи, но и не отрицать его».',place3:'Главное в пространстве — открытость: никаких лишних стен, открытая пекарня, большие окна по контуру оригинальных проёмов с нишами для сидения. Светлое терраццо заходит с крыльца и проходит через все комнаты до бара. Бетон, белые стены, карагач местных мастеров, стулья по мотивам юрты, светильники &Tradition и HAY.',place4:'Жёлтая панель во втором зале — советская «покраска до половины», переосмысленная полосатым текстилем. Коридор к туалетам выложен бело-синей шахматной плиткой — «яркая подкладка пиджака». На стенах — Алматы Нурбола Нурахмета, абстракция Асель Нусипкожановой по казахским орнаментам, фотографии стройки и восстановленный чертёж фасада.',bar:'БАР',capCorridor:'Коридор',capStory:'сторис',
+        facadeCaption:'Фасад',building:'Дом работников ТуркСиба, 1953 · интерьер NAAW, 2024',
+        wifi:'пароль — на стекле витрины',threeMenus:'Три меню — три времени дня',moreMenu:'Всё меню',
+        creditInterior:'Интерьер — NAAW · фото — Дамир Отеген',builtBy:'Разработано',route:'Маршрут',contactHead:'Связаться',phone:'Телефон'},
+    kk:{pron:'[фи-ка]',pronLang:'швед тілі',pos:'(зат есім)',def:'баяулап, өмірдегі жақсылықты бағалайтын сәт',
+        hallCaption:'Зал. Бетон, терраццо, 1953 жылғы сылақ',city:'Алматы',
+        seasonalDates:'18–24 наурыз',seasonalItem:'Жылқы етінен тартар, бауырсақ',seasonalNote:'Тағы бір тартар жасамауға біз кімбіз. Nauryz qutty bolsyn, dostar.',
+        capBakery:'Вестибюль',capBanquette:'Екінші зал',capPlan:'250 м², NAAW бюросы, 2024',placeTitle:'ТүркСіб жұмысшылар үйі, 1953',place1:'Ғимарат 1953 жылы Түркістан-Сібір магистралі жұмысшыларына арналған тұрғын үй ретінде салынды — қазақ өрнегі, сүйір терезелері, сылақ пен капительдері бар кеңестік сәулет. Кейін оны кім көрінгенге жалға берді, ал түпнұсқа төбелер аспалы панельдердің астына жасырылды.',place2:'2024 жылы NAAW бюросы — Эльвира Бакубаева мен Айсұлу Уәли, Алматы — одан кафе жасады. Сылақ пен капительдер панельдердің астынан тозған күйінде табылып, күрделі реставрациясыз сол қалпында қалдырылды: «отарлық дәуірдің мұрасын романтикаламау, бірақ оны жоққа да шығармау».',place3:'Кеңістіктегі басты нәрсе — ашықтық: артық қабырғалар жоқ, ашық наубайхана, түпнұсқа ойықтардың контуры бойынша отыратын қуыстары бар үлкен терезелер. Ашық терраццо кіреберістен кіріп, барлық бөлмелер арқылы барға дейін өтеді. Бетон, ақ қабырғалар, жергілікті шеберлердің қарағашы, киіз үй сарынындағы орындықтар, &Tradition және HAY шамдары.',place4:'Екінші залдағы сары панель — жолақты тоқыма арқылы қайта ойластырылған кеңестік «жартылай бояу». Әжетханаға апаратын дәліз ақ-көк шахмат плиткасымен қапталған — «пиджактың ашық түсті астары». Қабырғаларда — Нұрбол Нұрахметтің Алматысы, Әсел Нүсіпқожанованың қазақ өрнектері бойынша абстракциясы, құрылыс фотолары және қасбеттің қалпына келтірілген сызбасы.',bar:'БАР',capCorridor:'Дәліз',capStory:'сторис',
+        facadeCaption:'Қасбет',building:'ТүркСіб жұмысшылар үйі, 1953 · интерьер NAAW, 2024',
+        wifi:'құпиясөз — витрина әйнегінде',threeMenus:'Үш мәзір — күннің үш уақыты',moreMenu:'Толық мәзір',
+        creditInterior:'Интерьер — NAAW · фото — Дамир Өтеген',builtBy:'Әзірлеген',route:'Бағыт',contactHead:'Байланысу',phone:'Телефон'},
+    en:{pron:'[fee-ka]',pronLang:'Swedish',pos:'(n.)',def:'a moment to slow down and appreciate the good things in life',
+        hallCaption:'The room. Concrete, terrazzo, 1953 mouldings',city:'Almaty',
+        seasonalDates:'18–24 March',seasonalItem:'Horse tartare, baursaks',seasonalNote:'And who are we not to make one more tartare. Nauryz qutty bolsyn, dostar.',
+        capBakery:'Vestibule',capBanquette:'Second room',capPlan:'250 m², NAAW, 2024',placeTitle:'TurkSib Workers’ House, 1953',place1:'The building went up in 1953 as housing for workers of the Turkestan–Siberia railway — Soviet architecture with Kazakh ornament, pointed windows, mouldings and capitals. Later it was let to whoever came along, and the original ceilings disappeared behind suspended panels.',place2:'In 2024 NAAW Studio — Elvira Bakubayeva and Aisulu Uali, Almaty — turned it into a café. The mouldings and capitals were found under the panels in a dilapidated state and left as they were, without a thorough restoration: “not to romanticise the legacy of the colonial era, but not to deny it either”.',place3:'The key feature is openness: no unnecessary walls, an open bakery, large windows following the original apertures with nook seating. Light terrazzo enters from the porch and runs through every room into the bar. Concrete, white walls, karagach wood by local craftsmen, chairs informed by the yurt, lighting by &Tradition and HAY.',place4:'The yellow dado in the second room is the Soviet half-painted wall, rethought with striped textiles. The corridor to the washrooms is lined with blue-and-white chequerboard tile — “a brightly coloured jacket lining”. On the walls: Almaty by Nurbol Nurakhmet, an abstraction of Kazakh patterns by Assel Nussipkozhanova, photographs of the construction and a recreated drawing of the facade.',bar:'BAR',capCorridor:'Corridor',capStory:'story',
+        facadeCaption:'Facade',building:'TurkSib Workers’ House, 1953 · interior NAAW, 2024',
+        wifi:'password is on the shopfront glass',threeMenus:'Three menus, three times of day',moreMenu:'Full menu',
+        creditInterior:'Interior — NAAW · photo — Damir Otegen',builtBy:'Built by',route:'Directions',contactHead:'Get in touch',phone:'Phone'}
+  };
+  function t(key){
+    var src=Object.assign({},UI[lang],EXTRA[lang]);
+    return key.split('.').reduce(function(o,k){return o&&o[k]},src)||'';
+  }
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function row(i){
+    var mods=(i.mods||[]).map(function(m){var isP=m&&m.label!=null;var l=isP?m.label:m;l=typeof l==='string'?l:pick(l,lang);var p=isP&&m.price!=null?'<span class="price">'+m.price+'</span>':'';return '<div class="mod"><span>'+esc(l)+'</span>'+p+'</div>'}).join('');
+    var marks=(i.markers||[]).length?'<span class="markers">'+i.markers.map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</span>':'';
+    var price=i.price!=null?'<span class="price item-size">'+esc(i.price)+'</span>':'';
+    var name=esc(pick(i.name,lang))+(i.origin?' <span class="origin">'+esc(i.origin)+'</span>':'');
+    var pour=i.pour?'<span class="pour">'+esc(i.pour)+'</span>':'';
+    var html='<div class="row"><div class="row-line"><span class="name item-size">'+name+'</span>'+marks+pour+price+'</div>'+mods+'</div>';
+    if(i.hero){html='<span class="hand">'+html+'<svg aria-hidden="true" viewBox="0 0 200 60" preserveAspectRatio="none"><path d="M14 31 C14 14 56 5 101 5 C147 5 190 13 189 30 C188 47 145 56 99 56 C54 56 15 48 14 31 C13 22 22 15 34 11"/></svg></span>'}
+    return html;
+  }
+  function catBlock(c,items,bullet){
+    return '<section><h3 class="category'+(bullet?'':' category--rule')+'">'+(bullet?'<span class="diamond" aria-hidden="true"></span>':'')+esc(pick(CAT[c],lang))+'</h3><div class="rows">'+items.map(function(i){return row(i)}).join('')+'</div></section>';
+  }
+  function cols(groups,bullet){return '<div class="menu-cols">'+groups.map(function(g){return catBlock(g[0],g[1],bullet)}).join('')+'</div>'}
+  function render(){
+    var m=MENUS[theme], html=cols(m.food);
+    if(m.wine){
+      html+='<hr class="menu-rule"><div class="wine"><h3 class="wine-heading">'+esc(t('wineHeading'))+'</h3>'+cols(m.wine,true)+'</div>';
+    }
+    html+='<hr class="menu-rule"><h2 class="section-title display menu-bar-title"><span class="wordmark">FIKA</span><span>'+esc(t('bar'))+'</span></h2>'+cols(m.drinks);
+    document.getElementById('menu-body').innerHTML=html;
+    document.getElementById('bakery-note').hidden=theme!=='morning';
+    document.getElementById('menu-section').textContent=t('times.'+theme);
+  }
+  function applyLang(){
+    document.documentElement.lang=lang;
+    document.querySelectorAll('[data-t]').forEach(function(el){var v=t(el.getAttribute('data-t'));if(v)el.textContent=v});
+    document.querySelectorAll('.lang-list li').forEach(function(b){b.setAttribute('aria-selected',b.dataset.lang===lang?'true':'false')});document.getElementById('lang-cur').textContent=document.querySelector('.lang-list li[data-lang="'+lang+'"]').textContent;
+    render();
+    document.dispatchEvent(new CustomEvent('fika:lang'));
+  }
+  var lb=document.getElementById('lang-btn'),ll=document.getElementById('lang-list');
+  function closeLang(){ll.hidden=true;lb.setAttribute('aria-expanded','false')}
+  lb.addEventListener('click',function(e){e.stopPropagation();var open=ll.hidden;ll.hidden=!open;lb.setAttribute('aria-expanded',open?'true':'false')});
+  ll.querySelectorAll('li').forEach(function(li){li.tabIndex=0;function go(kb){lang=li.dataset.lang;applyLang();closeLang();if(kb)lb.focus()}li.addEventListener('click',function(){go(false)});li.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go(true)}})});
+  document.addEventListener('click',function(e){if(!e.target.closest('.lang'))closeLang()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLang()});
+  document.querySelectorAll('.time button').forEach(function(b){b.addEventListener('click',function(){
+    setTheme(b.dataset.themeId);
+  })});
+  function setTheme(id){if(!MENUS[id])return;theme=id;document.getElementById('menu').setAttribute('data-theme',theme);document.querySelectorAll('.time button').forEach(function(x){x.setAttribute('aria-selected',x.dataset.themeId===id?'true':'false')});render();hl();document.dispatchEvent(new CustomEvent('fika:theme'))}
+  document.querySelectorAll('[data-go]').forEach(function(a){a.addEventListener('click',function(){setTheme(a.dataset.go)})});
+  // section nav highlight
+  var links=document.querySelectorAll('.nav a');
+  function hl(){var y=window.scrollY+120,cur=null;['menu','place','contacts'].forEach(function(id){var el=document.getElementById(id);if(el&&el.getBoundingClientRect().top+window.scrollY<=y)cur=id});links.forEach(function(a){if(a.getAttribute('href')==='#'+cur)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})}
+  window.addEventListener('scroll',hl,{passive:true});
+  var q=new URLSearchParams(location.search);if(q.get('l')&&UI[q.get('l')])lang=q.get('l');if(q.get('t'))setTheme(q.get('t'));
+  applyLang();hl();
+  // for scenes.js
+  window.FIKA={theme:function(){return theme},setTheme:setTheme,highlight:hl,
+    dish:function(i){return row({name:i.name,price:i.price,markers:i.markers})}};
+})();
+</script>
+<script src="scenes.js?v=2"></script>
+</body>
+</html>
